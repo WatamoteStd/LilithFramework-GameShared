@@ -31,7 +31,7 @@ public abstract class EntityBase : IDamagable
     public float Radius {get; protected set;}
     protected UnitData _dllData {get; set;}
     public HeroId Hero {get; protected set;}
-    public float Gold {get; protected set;}
+    public float Gold {get; protected set;} = 1500;
     public int GoldReward {get; protected set;}
 
     protected float _health = 200;
@@ -52,6 +52,39 @@ public abstract class EntityBase : IDamagable
     public float Damage {get; protected set;} = 23f;
     public float Armor {get; protected set;} = 1f;
     public float BasicAttackTime {get; protected set;} = 1.75f;
+
+    /// <summary>
+    /// Delay between the start of a swing and the moment damage lands.
+    /// Comes from unit data: it is a property of the character, not a constant.
+    /// Buildings do not use it.
+    /// </summary>
+    public float WindUpTime {get; protected set;} = 0.25f;
+
+    protected float _attackSpeed = 100f;
+
+    /// <summary>
+    /// Attack rate in percent of the base rate, 100 means unchanged.
+    /// Items add to it; the whole swing is divided by (AttackSpeed / 100),
+    /// so +20 attack speed always means +20 percent damage per second.
+    /// </summary>
+    public float AttackSpeed
+    {
+        get => _attackSpeed;
+        set => _attackSpeed = Math.Clamp(value, GameRules.MIN_ATTACK_SPEED, GameRules.MAX_ATTACK_SPEED);
+    }
+
+    /// <summary>
+    /// Seconds from one attack start to the next. BasicAttackTime stays the
+    /// clean base value, so removing an item restores the original rate.
+    /// </summary>
+    public float AttackInterval => BasicAttackTime * (100f / AttackSpeed);
+
+    /// <summary>
+    /// Wind-up scaled by attack speed. Keeping it proportional to the interval
+    /// means the hit always lands at the same point of the swing.
+    /// </summary>
+    public float EffectiveWindUpTime => WindUpTime * (100f / AttackSpeed);
+
     public float AttackRange {get; protected set;} = 2.0f;
     public AttackTypes AttackType {get; protected set;} = AttackTypes.Melee;
     public float FieldOfView {get; protected set;} = 50f;
@@ -82,6 +115,7 @@ public abstract class EntityBase : IDamagable
             Damage = data.Damage;
             AttackRange = data.AttackRange;
             BasicAttackTime = data.BasicAttackTime;
+            WindUpTime = data.WindUpTime;
             AttackType = data.AttackType;
             Speed = data.MoveSpeed;
             HealthRegen = data.HealthRegen;
@@ -112,15 +146,53 @@ public abstract class EntityBase : IDamagable
 
         if(CurrentState == EntityStates.Dead) return;
 
-        // Overkill is not shown: a 92 hit on a 19 hp creep prints 19, so the
-        // numbers on screen always add up to the health bar that disappeared.
-        float applied = MathF.Min(value, _health);
+        float dmgMultiply = 1;
+        float finalDmg = 0;
 
-        Health -= value;
+        switch(dmgType)
+        {
+            
+            case DamageTypes.Physsical:
+                {
+                    
 
-        if(Health == 0) Die(attacker);
+                    if(Armor > 0)
+                    {
+                        dmgMultiply = GameRules.ARMOR_CONST / (GameRules.ARMOR_CONST + Armor);
+                    }
+                    else if(Armor < 0)
+                    {
+                        dmgMultiply = 2f - (GameRules.ARMOR_CONST / (GameRules.ARMOR_CONST - Armor));
+                    }
 
-        if(applied > 0) OnDamagedTaked?.Invoke(this, applied, dmgType, attacker);
+                    finalDmg = value * dmgMultiply;
+
+                    Health -= finalDmg;
+
+                }
+            break;
+
+            case DamageTypes.Magical:
+                {
+                    
+                    finalDmg = value; 
+                    Health -= finalDmg;
+
+                }
+            break;
+
+            case DamageTypes.Pure:
+                {
+                    finalDmg = value;
+                    Health -= finalDmg;
+                }
+            break;
+
+        }
+
+        if(Health <= 0) Die(attacker);
+
+        if(finalDmg > 0.0f) OnDamagedTaked?.Invoke(this, finalDmg, dmgType, attacker);
 
     }
 

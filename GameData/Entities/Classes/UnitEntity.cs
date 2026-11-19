@@ -11,7 +11,6 @@ public class UnitEntity : EntityBase
 
     protected Vector3 _moveTarget {get; set;}
     protected float _currentAttackReload = 0.0f;
-    protected float _windUpTime = 0.25f;
     protected float _curWindUpTime;
     protected EntityBase? _attackTarget = null;
     

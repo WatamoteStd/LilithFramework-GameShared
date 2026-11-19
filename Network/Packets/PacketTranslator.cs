@@ -200,4 +200,30 @@ public static class PacketTranslator
         pck.Deserialize(buffer);
     }
 
+    public static int Serialize(PacketTypes type, Span<byte> buffer, ref S2C_InvetorySnapshotPacket pck)
+    {
+        BinaryPrimitives.WriteUInt16LittleEndian(buffer, (ushort)type);
+        int payloadSize = pck.Serialize(buffer[2..]);
+
+        return payloadSize + 2;
+    }
+
+    public static void Read(ReadOnlySpan<byte> buffer, ref S2C_InvetorySnapshotPacket pck)
+    {
+        pck.Deserialize(buffer);
+    }
+
+    public static int Serialize(PacketTypes type, Span<byte> buffer, ref C2S_ItemSwapRequestPacket pck)
+    {
+        BinaryPrimitives.WriteUInt16LittleEndian(buffer, (ushort)type);
+        int payloadSize = pck.Serialize(buffer[2..]);
+
+        return payloadSize + 2;
+    }
+
+    public static void Read(ReadOnlySpan<byte> buffer, ref C2S_ItemSwapRequestPacket pck)
+    {
+        pck.Deserialize(buffer);
+    }
+
 }

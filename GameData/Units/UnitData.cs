@@ -16,6 +16,7 @@ public struct UnitData
     public required float MoveSpeed {get; init;}
     public required float Damage {get; init;}
     public required float BasicAttackTime {get; init;}
+    public required float WindUpTime {get; init;}
     public required float AttackRange {get; init;}
     public required AttackTypes AttackType {get; init;}
     public int GoldReward {get; init;}
