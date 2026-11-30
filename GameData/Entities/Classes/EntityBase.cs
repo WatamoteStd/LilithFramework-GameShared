@@ -1,6 +1,7 @@
 
 using System.Numerics;
 using Shared.GameData.Entities.Interfaces;
+using Shared.GameData.Entities.StatusEffects;
 using Shared.GameData.Items;
 using Shared.GameData.Units;
 using Shared.GameData.Units.Property;
@@ -31,11 +32,13 @@ public abstract class EntityBase : IDamagable
     public float Radius {get; protected set;}
     protected UnitData _dllData {get; set;}
     public HeroId Hero {get; protected set;}
-    public float Gold {get; protected set;} = 1500;
+    public float Gold {get; protected set;} = 1500f;
     public int GoldReward {get; protected set;}
 
     protected float _health = 200;
     protected float _maxHealth = 200;
+    protected float _mana = 0;
+    protected float _maxMana = 0;
     public float Health
     {
         get => _health;
@@ -46,8 +49,16 @@ public abstract class EntityBase : IDamagable
     }
     public float MaxHealth => _maxHealth;
     public float HealthRegen {get; protected set;}
-    public float Mana {get; set;}
-    public float MaxMana {get; protected set;}
+    public float Mana
+    {
+        get => _mana;
+        set
+        {
+            _mana = Math.Clamp(value, 0, _maxMana);
+        }
+    }
+    public float MaxMana => _maxMana;
+    public float ManaRegen {get; protected set;}
     public float Speed {get; protected set;} = 5.0f;
     public float Damage {get; protected set;} = 23f;
     public float Armor {get; protected set;} = 1f;
@@ -59,6 +70,9 @@ public abstract class EntityBase : IDamagable
     /// Buildings do not use it.
     /// </summary>
     public float WindUpTime {get; protected set;} = 0.25f;
+
+    public List<ActiveStatusEffect> StatusEffects {get; protected set;} = new();
+    protected List<ActiveStatusEffect> _deletableEffects {get;} = new();
 
     protected float _attackSpeed = 100f;
 
@@ -109,8 +123,9 @@ public abstract class EntityBase : IDamagable
 
             _maxHealth = data.BaseHealth;
             _health = _maxHealth;
-            MaxMana = data.BaseMana;
-            Mana = MaxMana;
+            _maxMana = data.BaseMana;
+            Mana = _maxMana;
+            ManaRegen = data.ManaRegen;
             Radius = data.Radius;
             Damage = data.Damage;
             AttackRange = data.AttackRange;
@@ -137,6 +152,19 @@ public abstract class EntityBase : IDamagable
         if(CurrentState == EntityStates.Dead) return;
         CurrentState = EntityStates.Dead;
         _curRespawnTime = _respawnTime;
+
+        foreach(var effect in StatusEffects)
+        {
+            if(effect.Data.IsPersistant) continue;
+            _deletableEffects.Add(effect);
+        }
+        foreach(var effect in _deletableEffects)
+        {
+            StatusEffects.Remove(effect);
+        }
+        _deletableEffects.Clear();
+
+        RecalculateAllStats();
         
         OnDie?.Invoke(killer);
     }
@@ -215,6 +243,7 @@ public abstract class EntityBase : IDamagable
     {
         
         Health += HealthRegen * deltaTime;
+        Mana += ManaRegen * deltaTime;
 
     }
 
@@ -238,6 +267,13 @@ public abstract class EntityBase : IDamagable
                 Gold -= value;
             break;  
         }
+
+    }
+
+    public virtual void RecalculateAllStats()
+    {
+        
+
 
     }
 

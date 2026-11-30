@@ -8,7 +8,7 @@ public enum StatType : byte
     Health = 1,
     HealthRegen = 2,
     Mana = 3,
-    ManRegen = 4,
+    ManaRegen = 4,
     Damage = 5,
     Armor = 6,
     AttackRange = 7,

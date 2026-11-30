@@ -51,11 +51,47 @@ public static class ItemsLibrary
             Name = "Gloves", GlobalCategory = ItemGlobalCategory.Basics, SubCategory = ItemSubCategory.Lane,
             Description = "This gloves help you to commit your attack faster, but no one knows how."
         };
+        ItemData helmet = new ItemData
+        {
+            Id = ItemId.IronHelmet, Cost = 135f, Modifiers = new StatModifier[]
+            {
+                new StatModifier
+                {
+                    Value = 4f, Action = ItemStatAction.Increase, Stat = StatType.Armor
+                }
+            },
+            Name = "Iron Helmet", GlobalCategory = ItemGlobalCategory.Basics, SubCategory = ItemSubCategory.Stats,
+            Description = "Old helmet used by unknown sky warrior. Why did he abandoned his equipment? Did he alive?"
+        };
+        ItemData agilityStar = new ItemData
+        {
+            Id = ItemId.AgilityStar, Cost = 305f, Modifiers = new StatModifier[]
+            {
+                new StatModifier
+                {
+                    Value = 20f, Action = ItemStatAction.Increase, Stat = StatType.Damage
+                },
+                new StatModifier
+                {
+                    Value = 35f, Action = ItemStatAction.Increase, Stat = StatType.AttackSpeed
+                },
+                new StatModifier
+                {
+                    Value = 2f, Action = ItemStatAction.Increase, Stat = StatType.MoveSpeed
+                }
+
+            },
+            Name = "Agility Star", GlobalCategory = ItemGlobalCategory.Basics, SubCategory = ItemSubCategory.Stats,
+            Description = "Star that fall from the sky. She's gives you so much strength.."
+        };
 
         var dict = new Dictionary<ItemId, ItemData>();
+        
         dict[ItemId.WoodenCrown] = woodenCrown;
         dict[ItemId.HonorKnife] = honorKnife;
         dict[ItemId.Gloves] = gloves;
+        dict[ItemId.IronHelmet] = helmet;
+        dict[ItemId.AgilityStar] = agilityStar;
 
         _idToData = dict.ToFrozenDictionary();
 
